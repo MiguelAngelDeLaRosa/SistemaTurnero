@@ -1,0 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using Turnero.Entidades;
+
+namespace Turnero.Modelo
+{
+    public class TurneroContext : DbContext
+    {
+        public TurneroContext(DbContextOptions<TurneroContext> options) : base(options)
+        {
+        }
+
+        public DbSet<Turno> Turnos { get; set; }
+        public DbSet<TipoServicio> TiposServicio { get; set; }
+        public DbSet<Estacion> Estaciones { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<TipoServicio>(entity =>
+            {
+                entity.ToTable("TiposServicio");
+                entity.HasKey(ts => ts.IdTipoServicio);
+                entity.Property(ts => ts.NombreServicio)
+                      .IsRequired()
+                      .HasMaxLength(100);
+            });
+
+            modelBuilder.Entity<Turno>(entity =>
+            {
+                entity.ToTable("Turnos");
+                entity.HasKey(t => t.IdTurno);
+
+                entity.Property(t => t.numeroTurno)
+                      .IsRequired()
+                      .HasMaxLength(20);
+
+                entity.Property(t => t.estado)
+                      .HasConversion<string>()
+                      .HasMaxLength(20)
+                      .IsRequired();
+
+                entity.Property(t => t.FechaEmision).IsRequired();
+
+                // Turno * -> 1 TipoServicio
+                entity.HasOne(t => t.TipoServicio)
+                      .WithMany()
+                      .HasForeignKey("IdTipoServicio")
+                      .IsRequired()
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Estacion>(entity =>
+            {
+                entity.ToTable("Estaciones");
+                entity.HasKey(e => e.IdEstacion);
+
+                entity.Property(e => e.NombreEstacion)
+                      .IsRequired()
+                      .HasMaxLength(100);
+
+                // Estacion * -> 0..1 Turno (turno que atiende actualmente; puede estar libre)
+                entity.HasOne(e => e.turnoActual)
+                      .WithMany()
+                      .HasForeignKey("IdTurnoActual")
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+        }
+    }
+}
