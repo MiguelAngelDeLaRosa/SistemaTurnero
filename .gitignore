@@ -363,3 +363,13 @@ MigrationBackup/
 FodyWeavers.xsd
 # Variables de entorno locales (cadena de conexion)
 .env
+.env.*
+!.env.example
+
+# Configuracion de otros IDEs / editores
+.idea/
+.vscode/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
