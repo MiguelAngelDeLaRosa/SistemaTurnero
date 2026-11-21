@@ -5,12 +5,12 @@ namespace Turnero.Modelo.Interfaces
     /// </summary>
     public interface IWriteRepository<T> where T : class
     {
-        /// <summary>Inserta la entidad y la devuelve con su Id generado.</summary>
-        Task<T> AddAsync(T entidad);
+        /// <summary>Inserta la Entidad y la devuelve con su Id generado.</summary>
+        Task<T> AddAsync(T Entidad);
 
-        Task UpdateAsync(T entidad);
+        Task UpdateAsync(T Entidad);
 
-        /// <summary>Elimina la entidad. Devuelve false si no existe.</summary>
-        Task<bool> DeleteAsync(int id);
+        /// <summary>Elimina la Entidad. Devuelve false si no existe.</summary>
+        Task<bool> DeleteAsync(int Id);
     }
 }

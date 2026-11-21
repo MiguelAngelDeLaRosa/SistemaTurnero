@@ -31,11 +31,11 @@ namespace Turnero.Modelo
                 entity.ToTable("Turnos");
                 entity.HasKey(t => t.IdTurno);
 
-                entity.Property(t => t.numeroTurno)
+                entity.Property(t => t.NumeroTurno)
                       .IsRequired()
                       .HasMaxLength(20);
 
-                entity.Property(t => t.estado)
+                entity.Property(t => t.Estado)
                       .HasConversion<string>()
                       .HasMaxLength(20)
                       .IsRequired();
@@ -45,7 +45,7 @@ namespace Turnero.Modelo
                 // Turno * -> 1 TipoServicio
                 entity.HasOne(t => t.TipoServicio)
                       .WithMany()
-                      .HasForeignKey("IdTipoServicio")
+                      .HasForeignKey(t => t.IdTipoServicio)
                       .IsRequired()
                       .OnDelete(DeleteBehavior.Restrict);
             });
@@ -60,9 +60,9 @@ namespace Turnero.Modelo
                       .HasMaxLength(100);
 
                 // Estacion * -> 0..1 Turno (turno que atiende actualmente; puede estar libre)
-                entity.HasOne(e => e.turnoActual)
+                entity.HasOne(e => e.TurnoActual)
                       .WithMany()
-                      .HasForeignKey("IdTurnoActual")
+                      .HasForeignKey(e => e.IdTurnoActual)
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.SetNull);
             });

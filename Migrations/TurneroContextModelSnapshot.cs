@@ -71,6 +71,11 @@ namespace Turnero.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdTurno"));
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTime>("FechaEmision")
                         .HasColumnType("timestamp with time zone");
 
@@ -86,12 +91,7 @@ namespace Turnero.Migrations
                     b.Property<int>("IdTipoServicio")
                         .HasColumnType("integer");
 
-                    b.Property<string>("estado")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<string>("numeroTurno")
+                    b.Property<string>("NumeroTurno")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -105,12 +105,12 @@ namespace Turnero.Migrations
 
             modelBuilder.Entity("Turnero.Entidades.Estacion", b =>
                 {
-                    b.HasOne("Turnero.Entidades.Turno", "turnoActual")
+                    b.HasOne("Turnero.Entidades.Turno", "TurnoActual")
                         .WithMany()
                         .HasForeignKey("IdTurnoActual")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("turnoActual");
+                    b.Navigation("TurnoActual");
                 });
 
             modelBuilder.Entity("Turnero.Entidades.Turno", b =>

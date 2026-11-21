@@ -6,13 +6,13 @@ namespace Turnero.Modelo.Repositorios
 {
     public class EstacionRepository : Repository<Estacion>, IEstacionReadRepository, IEstacionWriteRepository
     {
-        public EstacionRepository(TurneroContext context) : base(context)
+        public EstacionRepository(TurneroContext Context) : base(Context)
         {
         }
 
         protected override IQueryable<Estacion> Query()
             => base.Query()
-                   .Include(e => e.turnoActual)
+                   .Include(e => e.TurnoActual)
                        .ThenInclude(t => t!.TipoServicio);
     }
 }

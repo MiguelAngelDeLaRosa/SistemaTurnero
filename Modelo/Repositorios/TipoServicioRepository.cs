@@ -5,7 +5,7 @@ namespace Turnero.Modelo.Repositorios
 {
     public class TipoServicioRepository : Repository<TipoServicio>, ITipoServicioReadRepository, ITipoServicioWriteRepository
     {
-        public TipoServicioRepository(TurneroContext context) : base(context)
+        public TipoServicioRepository(TurneroContext Context) : base(Context)
         {
         }
     }

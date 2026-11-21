@@ -9,12 +9,12 @@ namespace Turnero.Modelo.Interfaces
     {
         Task<IEnumerable<T>> GetAllAsync();
 
-        Task<T?> GetByIdAsync(int id);
+        Task<T?> GetByIdAsync(int Id);
 
         /// <summary>
-        /// Consulta personalizada: devuelve las entidades que cumplen el filtro.
-        /// Ej: FindAsync(t => t.estado == TurnoStatus.Esperando)
+        /// Consulta personalizada: devuelve las entidades que cumplen el Filtro.
+        /// Ej: FindAsync(t => t.Estado == TurnoStatus.Esperando)
         /// </summary>
-        Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> filtro);
+        Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> Filtro);
     }
 }

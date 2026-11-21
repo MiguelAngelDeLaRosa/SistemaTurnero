@@ -6,7 +6,7 @@ namespace Turnero.Modelo.Repositorios
 {
     public class TurnoRepository : Repository<Turno>, ITurnoReadRepository, ITurnoWriteRepository
     {
-        public TurnoRepository(TurneroContext context) : base(context)
+        public TurnoRepository(TurneroContext Context) : base(Context)
         {
         }
 
