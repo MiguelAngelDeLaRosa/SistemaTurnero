@@ -8,4 +8,12 @@
 /Turnero
     /Entidades -> Entidades de negocio
     /Modelo -> repositorios para acceder a la base de datos
-    
+    /Servicio -> Clases donde se aplican las reglas de negocio
+    /Controllers -> Controladores que contiene los endpoints de la API
+
+
+## GIT
+- main: rama principal la cual sera la que tenga la version mas actual para desplegarse
+- develop: rama que llevara el avance total del proyecto de las nuevas features implementadas
+- para agregar nuevas funcionalidades se crearan nuevas ramas y luego se hara merge con develop una vez aprobada se procedera ha realizar merge con main por orden del desarrollador
+- no debes hacer push a las ramas
