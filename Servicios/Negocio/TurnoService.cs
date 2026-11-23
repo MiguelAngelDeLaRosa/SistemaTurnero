@@ -25,6 +25,21 @@ namespace Turnero.Servicios.Negocio
             throw new NotImplementedException();
         }
 
+        public Task LlamarTurno(int idTurno)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task AtenderTurno(int idTurno, int idEstacion)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task CompletarTurno(int idTurno)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task CancelarTurno(int idTurno)
         {
             throw new NotImplementedException();
