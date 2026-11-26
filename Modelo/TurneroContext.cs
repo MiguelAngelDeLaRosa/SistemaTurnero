@@ -24,6 +24,11 @@ namespace Turnero.Modelo
                 entity.Property(ts => ts.NombreServicio)
                       .IsRequired()
                       .HasMaxLength(100);
+
+                // Siglas: obligatorias y de máximo 3 caracteres (varchar(3) en la BD)
+                entity.Property(ts => ts.Siglas)
+                      .IsRequired()
+                      .HasMaxLength(3);
             });
 
             modelBuilder.Entity<Turno>(entity =>

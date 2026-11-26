@@ -58,6 +58,11 @@ namespace Turnero.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Siglas")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.HasKey("IdTipoServicio");
 
                     b.ToTable("TiposServicio", (string)null);

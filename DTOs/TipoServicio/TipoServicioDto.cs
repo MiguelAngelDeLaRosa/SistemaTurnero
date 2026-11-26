@@ -7,5 +7,6 @@ namespace Turnero.DTOs
     {
         public int IdTipoServicio { get; set; }
         public string NombreServicio { get; set; } = string.Empty;
+        public string Siglas { get; set; } = string.Empty;
     }
 }
