@@ -40,32 +40,40 @@ namespace Turnero.Modelo.Repositorios
             => await Query().Where(Filtro).ToListAsync();
 
         // ---------- Escritura ----------
+        // Estos métodos solo registran los cambios en el contexto (no tocan la base de datos).
+        // El servicio decide cuándo guardarlos llamando a SaveChangesAsync.
 
-        public virtual async Task<T> AddAsync(T Entidad)
+        public virtual void Add(T Entidad)
         {
             // Attach (y no Add): la Entidad nueva (Id = 0) queda como Added, pero las
             // relacionadas que ya existen (Id != 0, ej. el TipoServicio de un Turno)
             // quedan Unchanged, así EF no intenta insertarlas de nuevo.
             Set.Attach(Entidad);
-            await Context.SaveChangesAsync();
-            return Entidad;
         }
 
-        public virtual async Task UpdateAsync(T Entidad)
+        public virtual void Update(T Entidad)
         {
             Set.Update(Entidad);
-            await Context.SaveChangesAsync();
         }
 
         public virtual async Task<bool> DeleteAsync(int Id)
         {
+            // Busca la Entidad (requiere consultar la base) y la marca para eliminarse
             var Entidad = await Set.FindAsync(Id);
             if (Entidad is null)
                 return false;
 
             Set.Remove(Entidad);
-            await Context.SaveChangesAsync();
             return true;
+        }
+
+        // ---------- Guardado ----------
+
+        public virtual async Task<int> SaveChangesAsync()
+        {
+            // Todos los repositorios de una petición comparten el mismo contexto,
+            // así que aquí se guardan juntos los cambios de todos ellos en una sola transacción.
+            return await Context.SaveChangesAsync();
         }
     }
 }
