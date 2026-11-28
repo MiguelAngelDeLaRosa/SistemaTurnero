@@ -11,6 +11,12 @@ namespace Turnero.Entidades
         public string NumeroTurno { get; set; } = string.Empty;
         public TurnoStatus Estado { get; set; }
 
+        // Número correlativo del turno dentro del día y tipo de servicio (1, 2, 3...)
+        public int Consecutivo { get; set; }
+
+        // Día (hora local) al que pertenece el turno; el consecutivo se reinicia cada día
+        public DateOnly FechaTurno { get; set; }
+
         // Llave foránea y navegación hacia el tipo de servicio del turno
         public int IdTipoServicio { get; set; }
         public TipoServicio TipoServicio { get; set; } = null!; // EF la asigna al cargar

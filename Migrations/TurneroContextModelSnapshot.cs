@@ -76,6 +76,9 @@ namespace Turnero.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdTurno"));
 
+                    b.Property<int>("Consecutivo")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -93,6 +96,9 @@ namespace Turnero.Migrations
                     b.Property<DateTime?>("FechaLlamado")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateOnly>("FechaTurno")
+                        .HasColumnType("date");
+
                     b.Property<int>("IdTipoServicio")
                         .HasColumnType("integer");
 
@@ -103,7 +109,8 @@ namespace Turnero.Migrations
 
                     b.HasKey("IdTurno");
 
-                    b.HasIndex("IdTipoServicio", "FechaEmision");
+                    b.HasIndex("IdTipoServicio", "FechaTurno", "Consecutivo")
+                        .IsUnique();
 
                     b.ToTable("Turnos", (string)null);
                 });

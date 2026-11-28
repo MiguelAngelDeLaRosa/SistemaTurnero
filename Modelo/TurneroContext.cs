@@ -47,9 +47,14 @@ namespace Turnero.Modelo
 
                 entity.Property(t => t.FechaEmision).IsRequired();
 
-                // Índice para buscar rápido los turnos de un tipo de servicio en un rango de fechas
-                // (se usa para obtener el último turno del día y generar el consecutivo)
-                entity.HasIndex(t => new { t.IdTipoServicio, t.FechaEmision });
+                entity.Property(t => t.Consecutivo).IsRequired();
+                entity.Property(t => t.FechaTurno).IsRequired();
+
+                // Índice único: no puede repetirse un consecutivo para el mismo tipo de servicio
+                // en el mismo día (la BD rechaza duplicados aunque dos turnos se creen a la vez).
+                // También acelera la búsqueda del último turno del día.
+                entity.HasIndex(t => new { t.IdTipoServicio, t.FechaTurno, t.Consecutivo })
+                      .IsUnique();
 
                 // Turno * -> 1 TipoServicio
                 entity.HasOne(t => t.TipoServicio)
