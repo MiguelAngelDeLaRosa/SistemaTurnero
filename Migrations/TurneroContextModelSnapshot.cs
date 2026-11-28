@@ -103,7 +103,7 @@ namespace Turnero.Migrations
 
                     b.HasKey("IdTurno");
 
-                    b.HasIndex("IdTipoServicio");
+                    b.HasIndex("IdTipoServicio", "FechaEmision");
 
                     b.ToTable("Turnos", (string)null);
                 });
