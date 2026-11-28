@@ -12,7 +12,7 @@ namespace Turnero.Entidades
         public TurnoStatus Estado { get; set; }
 
         // Número correlativo del turno dentro del día y tipo de servicio (1, 2, 3...)
-        public int Consecutivo { get; set; }
+        public int Consecutivo { get; set; } = 0;
 
         // Día (hora local) al que pertenece el turno; el consecutivo se reinicia cada día
         public DateOnly FechaTurno { get; set; }

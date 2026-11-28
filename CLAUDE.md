@@ -3,6 +3,10 @@
 - Usar PascalCase ejemplo: NombreVariable
 - Escribir comentarios en el codigo generado acerca de que hace lo que hiciste
 
+## Prompts
+- Siempre hacer las preguntas necesarias antes de dar una solucion
+- Debes dar dos soluciones para un problema
+- Debes actuar como un Senior Developer a menos que se denomine otro rol
 
 ## Arquitectura
 /Turnero
