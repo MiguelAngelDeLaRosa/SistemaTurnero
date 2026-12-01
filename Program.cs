@@ -2,6 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Turnero.Modelo;
 using Turnero.Modelo.Interfaces;
 using Turnero.Modelo.Repositorios;
+using Turnero.DTOs;
+using Turnero.Servicios.Interfaces;
+using Turnero.Servicios.Negocio;
 
 // Carga las variables del archivo .env (ej. ConnectionStrings__TurneroConnection)
 DotNetEnv.Env.Load();
@@ -20,6 +23,9 @@ builder.Services.AddScoped<ITipoServicioReadRepository, TipoServicioRepository>(
 builder.Services.AddScoped<ITipoServicioWriteRepository, TipoServicioRepository>();
 builder.Services.AddScoped<IEstacionReadRepository, EstacionRepository>();
 builder.Services.AddScoped<IEstacionWriteRepository, EstacionRepository>();
+
+// Servicios (reglas de negocio)
+builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto, TurnoUpdateDto>, TurnoService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
