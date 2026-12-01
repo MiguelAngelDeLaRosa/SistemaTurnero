@@ -1,4 +1,7 @@
+using Mapster;
+using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using Turnero.Mapper;
 using Turnero.Modelo;
 using Turnero.Modelo.Interfaces;
 using Turnero.Modelo.Repositorios;
@@ -23,6 +26,14 @@ builder.Services.AddScoped<ITipoServicioReadRepository, TipoServicioRepository>(
 builder.Services.AddScoped<ITipoServicioWriteRepository, TipoServicioRepository>();
 builder.Services.AddScoped<IEstacionReadRepository, EstacionRepository>();
 builder.Services.AddScoped<IEstacionWriteRepository, EstacionRepository>();
+
+// Mapeos entidad <-> DTO (Mapster): carga las clases IRegister del proyecto (Mapper/MapConfig.cs),
+// las compila al iniciar para detectar errores de configuración temprano y registra IMapper
+var MapsterConfig = new TypeAdapterConfig();
+MapsterConfig.Scan(typeof(MapConfig).Assembly);
+MapsterConfig.Compile();
+builder.Services.AddSingleton(MapsterConfig);
+builder.Services.AddSingleton<IMapper>(new Mapper(MapsterConfig));
 
 // Servicios (reglas de negocio)
 builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto, TurnoUpdateDto>, TurnoService>();

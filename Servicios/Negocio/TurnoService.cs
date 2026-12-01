@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MapsterMapper;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Turnero.DTOs;
 using Turnero.Entidades;
@@ -22,11 +23,16 @@ namespace Turnero.Servicios.Negocio
         private readonly ITurnoReadRepository ReadTurnoRepository;
         private readonly ITipoServicioReadRepository TipoServicioReadRepository;
 
-        public TurnoService(ITurnoWriteRepository WriteTurnoRepository, ITurnoReadRepository ReadTurnoRepository, ITipoServicioReadRepository TipoServicioReadRepository)
+        // Convierte entre entidades y DTOs según la configuración de Mapper/MapConfig.cs
+        private readonly IMapper Mapper;
+
+        public TurnoService(ITurnoWriteRepository WriteTurnoRepository, ITurnoReadRepository ReadTurnoRepository,
+                            ITipoServicioReadRepository TipoServicioReadRepository, IMapper Mapper)
         {
             this.WriteTurnoRepository = WriteTurnoRepository;
             this.ReadTurnoRepository = ReadTurnoRepository;
             this.TipoServicioReadRepository = TipoServicioReadRepository;
+            this.Mapper = Mapper;
         }
 
         /// <summary>
@@ -40,15 +46,17 @@ namespace Turnero.Servicios.Negocio
             if (TipoServicio is null)
                 return Result<TurnoDto>.Failure("El tipo de servicio no existe");
 
-            // 2. Datos iniciales del turno: empieza esperando, con la fecha/hora de emisión (UTC)
-            //    y el día local al que pertenece (agrupa el consecutivo)
-            var Turno = new Turno
-            {
-                IdTipoServicio = TipoServicio.IdTipoServicio,
-                Estado = TurnoStatus.Esperando,
-                FechaEmision = DateTime.UtcNow,
-                FechaTurno = DateOnly.FromDateTime(DateTime.Now)
-            };
+            // 2. Crear la entidad a partir del DTO (copia IdTipoServicio) y completar los datos
+            //    iniciales: empieza esperando, con la fecha/hora de emisión (UTC) y el día local
+            //    al que pertenece (agrupa el consecutivo)
+            var Turno = Mapper.Map<Turno>(TurnoInsertDto);
+            Turno.Estado = TurnoStatus.Esperando;
+            Turno.FechaEmision = DateTime.UtcNow;
+            Turno.FechaTurno = DateOnly.FromDateTime(DateTime.Now);
+
+            // Se asigna el tipo de servicio ya existente: el repositorio lo adjunta sin insertarlo
+            // de nuevo y permite que el mapeo a TurnoDto incluya NombreServicio
+            Turno.TipoServicio = TipoServicio;
 
             // 3. Registrar el turno en el contexto (todavía no se guarda en la BD)
             WriteTurnoRepository.Add(Turno);
@@ -63,7 +71,8 @@ namespace Turnero.Servicios.Negocio
                 try
                 {
                     await WriteTurnoRepository.SaveChangesAsync();
-                    return Result<TurnoDto>.Success(ConvertirADto(Turno, TipoServicio));
+                    // La entidad no sale del servicio: se devuelve convertida a DTO
+                    return Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
                 }
                 catch (DbUpdateException Ex) when (EsConsecutivoDuplicado(Ex) && Intento < MaximoIntentos)
                 {
@@ -100,23 +109,6 @@ namespace Turnero.Servicios.Negocio
         private static bool EsConsecutivoDuplicado(DbUpdateException Ex)
             => Ex.InnerException is PostgresException PgEx
                && PgEx.SqlState == PostgresErrorCodes.UniqueViolation;
-
-        /// <summary>
-        /// Convierte la entidad Turno en TurnoDto para que la entidad no salga del servicio.
-        /// </summary>
-        private static TurnoDto ConvertirADto(Turno Turno, TipoServicio TipoServicio) => new TurnoDto
-        {
-            IdTurno = Turno.IdTurno,
-            NumeroTurno = Turno.NumeroTurno,
-            Estado = Turno.Estado,
-            Consecutivo = Turno.Consecutivo,
-            IdTipoServicio = Turno.IdTipoServicio,
-            NombreServicio = TipoServicio.NombreServicio,
-            FechaEmision = Turno.FechaEmision,
-            FechaLlamado = Turno.FechaLlamado,
-            FechaEnServicio = Turno.FechaEnServicio,
-            FechaFinalizado = Turno.FechaFinalizado
-        };
 
         public Task<Result> LlamarTurno(int IdTurno)
         {
