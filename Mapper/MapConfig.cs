@@ -23,7 +23,9 @@ namespace Turnero.Mapper
             // NombreServicio no existe en Turno: se toma de su TipoServicio (si viene cargado).
             Config.NewConfig<Turno, TurnoDto>()
                   .Map(Dto => Dto.NombreServicio,
-                       Entidad => Entidad.TipoServicio != null ? Entidad.TipoServicio.NombreServicio : null);
+                       Entidad => Entidad.TipoServicio != null ? Entidad.TipoServicio.NombreServicio : null)
+                  .Map(Dto => Dto.Estatus,
+                       Entidad => Entidad.Estado != null ? Entidad.Estado.Estatus : null);
 
             // DTO de inserción -> Entidad.
             // Solo trae IdTipoServicio; el resto (número, consecutivo, estado, fechas) lo asigna el servicio.

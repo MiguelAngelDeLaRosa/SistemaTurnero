@@ -10,7 +10,8 @@ namespace Turnero.DTOs
     {
         public int IdTurno { get; set; }
         public string NumeroTurno { get; set; } = string.Empty;
-        public TurnoStatus Estado { get; set; }
+        public TurnoStatus NumeroEstatus { get; set; }
+        public string? Estatus { get; set; }
 
         // Consecutivo del turno en su día y tipo de servicio (solo lectura, lo asigna el servicio)
         public int Consecutivo { get; set; }

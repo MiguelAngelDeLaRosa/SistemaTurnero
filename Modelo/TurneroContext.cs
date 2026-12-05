@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Turnero.Entidades;
+using Turnero.Enums;
 
 namespace Turnero.Modelo
 {
@@ -12,6 +13,7 @@ namespace Turnero.Modelo
         public DbSet<Turno> Turnos { get; set; }
         public DbSet<TipoServicio> TiposServicio { get; set; }
         public DbSet<Estacion> Estaciones { get; set; }
+        public DbSet<Estado> Estados { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,11 +42,6 @@ namespace Turnero.Modelo
                       .IsRequired()
                       .HasMaxLength(20);
 
-                entity.Property(t => t.Estado)
-                      .HasConversion<string>()
-                      .HasMaxLength(20)
-                      .IsRequired();
-
                 entity.Property(t => t.FechaEmision).IsRequired();
 
                 entity.Property(t => t.Consecutivo).IsRequired();
@@ -62,6 +59,36 @@ namespace Turnero.Modelo
                       .HasForeignKey(t => t.IdTipoServicio)
                       .IsRequired()
                       .OnDelete(DeleteBehavior.Restrict);
+
+                // Turno * -> 1 Estado, referenciando NumeroEstatus para que el turno guarde el valor del enum
+                entity.HasOne(t => t.Estado)
+                      .WithMany()
+                      .HasForeignKey(t => t.NumeroEstatus)
+                      .HasPrincipalKey(e => e.NumeroEstatus)
+                      .IsRequired()
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Estado>(entity =>
+            {
+                entity.ToTable("Estados");
+                entity.HasKey(e => e.IdEstado);
+
+                // Única, porque es la clave que referencian los turnos
+                entity.HasAlternateKey(e => e.NumeroEstatus);
+
+                entity.Property(e => e.Estatus)
+                      .IsRequired()
+                      .HasMaxLength(50);
+
+                // Catálogo fijo: debe coincidir con los valores del enum TurnoStatus
+                entity.HasData(
+                    new Estado { IdEstado = 1, NumeroEstatus = TurnoStatus.Esperando, Estatus = "Esperando" },
+                    new Estado { IdEstado = 2, NumeroEstatus = TurnoStatus.Llamando, Estatus = "Llamando" },
+                    new Estado { IdEstado = 3, NumeroEstatus = TurnoStatus.EnServicio, Estatus = "En servicio" },
+                    new Estado { IdEstado = 4, NumeroEstatus = TurnoStatus.Completado, Estatus = "Completado" },
+                    new Estado { IdEstado = 5, NumeroEstatus = TurnoStatus.Cancelado, Estatus = "Cancelado" },
+                    new Estado { IdEstado = 6, NumeroEstatus = TurnoStatus.NoShow, Estatus = "No se presentó" });
             });
 
             modelBuilder.Entity<Estacion>(entity =>

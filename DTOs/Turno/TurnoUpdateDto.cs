@@ -18,7 +18,7 @@ namespace Turnero.DTOs
 
         // Estado del turno (Esperando, Llamando, EnServicio, ...)
         [EnumDataType(typeof(TurnoStatus))]
-        public TurnoStatus Estado { get; set; }
+        public TurnoStatus NumeroEstatus { get; set; }
 
         [Range(1, int.MaxValue)]
         public int IdTipoServicio { get; set; }

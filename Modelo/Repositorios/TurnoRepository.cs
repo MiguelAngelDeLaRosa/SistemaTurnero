@@ -12,7 +12,7 @@ namespace Turnero.Modelo.Repositorios
         }
 
         protected override IQueryable<Turno> Query()
-            => base.Query().Include(t => t.TipoServicio);
+            => base.Query().Include(t => t.TipoServicio).Include(t => t.Estado);
 
         public async Task<Turno?> ObtenerUltimoTurnoDelDiaAsync(int IdTipoServicio, DateOnly Dia)
         {
@@ -35,7 +35,7 @@ namespace Turnero.Modelo.Repositorios
 
         public async Task<IEnumerable<Turno>> ObtenerPorEstadoAsync(TurnoStatus Estado, DateOnly Dia)
             => await Query()
-                .Where(t => t.Estado == Estado && t.FechaTurno == Dia)
+                .Where(t => t.NumeroEstatus == Estado && t.FechaTurno == Dia)
                 .OrderBy(t => t.FechaEmision)
                 .ToListAsync();
     }

@@ -45,6 +45,65 @@ namespace Turnero.Migrations
                     b.ToTable("Estaciones", (string)null);
                 });
 
+            modelBuilder.Entity("Turnero.Entidades.Estado", b =>
+                {
+                    b.Property<int>("IdEstado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdEstado"));
+
+                    b.Property<string>("Estatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("NumeroEstatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("IdEstado");
+
+                    b.ToTable("Estados", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdEstado = 1,
+                            Estatus = "Esperando",
+                            NumeroEstatus = 1
+                        },
+                        new
+                        {
+                            IdEstado = 2,
+                            Estatus = "Llamando",
+                            NumeroEstatus = 2
+                        },
+                        new
+                        {
+                            IdEstado = 3,
+                            Estatus = "En servicio",
+                            NumeroEstatus = 3
+                        },
+                        new
+                        {
+                            IdEstado = 4,
+                            Estatus = "Completado",
+                            NumeroEstatus = 4
+                        },
+                        new
+                        {
+                            IdEstado = 5,
+                            Estatus = "Cancelado",
+                            NumeroEstatus = 5
+                        },
+                        new
+                        {
+                            IdEstado = 6,
+                            Estatus = "No se presentó",
+                            NumeroEstatus = 6
+                        });
+                });
+
             modelBuilder.Entity("Turnero.Entidades.TipoServicio", b =>
                 {
                     b.Property<int>("IdTipoServicio")
@@ -79,11 +138,6 @@ namespace Turnero.Migrations
                     b.Property<int>("Consecutivo")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<DateTime>("FechaEmision")
                         .HasColumnType("timestamp with time zone");
 
@@ -102,12 +156,17 @@ namespace Turnero.Migrations
                     b.Property<int>("IdTipoServicio")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NumeroEstatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("NumeroTurno")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
                     b.HasKey("IdTurno");
+
+                    b.HasIndex("NumeroEstatus");
 
                     b.HasIndex("IdTipoServicio", "FechaTurno", "Consecutivo")
                         .IsUnique();
@@ -132,6 +191,15 @@ namespace Turnero.Migrations
                         .HasForeignKey("IdTipoServicio")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Turnero.Entidades.Estado", "Estado")
+                        .WithMany()
+                        .HasForeignKey("NumeroEstatus")
+                        .HasPrincipalKey("NumeroEstatus")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Estado");
 
                     b.Navigation("TipoServicio");
                 });

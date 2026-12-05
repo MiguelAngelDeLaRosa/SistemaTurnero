@@ -50,13 +50,9 @@ namespace Turnero.Servicios.Negocio
             //    iniciales: empieza esperando, con la fecha/hora de emisión (UTC) y el día local
             //    al que pertenece (agrupa el consecutivo)
             var Turno = Mapper.Map<Turno>(TurnoInsertDto);
-            Turno.Estado = TurnoStatus.Esperando;
+            Turno.NumeroEstatus = TurnoStatus.Esperando;
             Turno.FechaEmision = DateTime.UtcNow;
             Turno.FechaTurno = ObtenerDiaActual();
-
-            // Se asigna el tipo de servicio ya existente: el repositorio lo adjunta sin insertarlo
-            // de nuevo y permite que el mapeo a TurnoDto incluya NombreServicio
-            Turno.TipoServicio = TipoServicio;
 
             // 3. Registrar el turno en el contexto (todavía no se guarda en la BD)
             WriteTurnoRepository.Add(Turno);
@@ -71,8 +67,11 @@ namespace Turnero.Servicios.Negocio
                 try
                 {
                     await WriteTurnoRepository.SaveChangesAsync();
-                    // La entidad no sale del servicio: se devuelve convertida a DTO
-                    return Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
+
+                    // Se relee para que el DTO incluya NombreServicio y Estatus, que vienen de
+                    // las navegaciones que la entidad recién insertada no tiene cargadas
+                    var TurnoGuardado = await ReadTurnoRepository.GetByIdAsync(Turno.IdTurno);
+                    return Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(TurnoGuardado ?? Turno));
                 }
                 catch (DbUpdateException Ex) when (EsConsecutivoDuplicado(Ex) && Intento < MaximoIntentos)
                 {

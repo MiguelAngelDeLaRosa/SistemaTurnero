@@ -9,7 +9,10 @@ namespace Turnero.Entidades
     {
         public int IdTurno { get; set; }
         public string NumeroTurno { get; set; } = string.Empty;
-        public TurnoStatus Estado { get; set; }
+
+        // Llave foránea hacia Estado.NumeroEstatus (no a IdEstado) y su navegación
+        public TurnoStatus NumeroEstatus { get; set; }
+        public Estado Estado { get; set; } = null!; // EF la asigna al cargar
 
         // Número correlativo del turno dentro del día y tipo de servicio (1, 2, 3...)
         public int Consecutivo { get; set; } = 0;
