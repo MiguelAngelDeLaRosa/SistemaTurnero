@@ -14,6 +14,14 @@ namespace Turnero.Mapper
         public void Register(TypeAdapterConfig Config)
         {
             RegistrarTurno(Config);
+            RegistrarTipoServicio(Config);
+        }
+
+        /// <summary>Mapeos de la entidad TipoServicio y sus DTOs.</summary>
+        private static void RegistrarTipoServicio(TypeAdapterConfig Config)
+        {
+            // Mismos nombres en ambos lados; se declara para que Compile() lo valide al iniciar
+            Config.NewConfig<TipoServicio, TipoServicioDto>();
         }
 
         /// <summary>Mapeos de la entidad Turno y sus DTOs.</summary>

@@ -39,6 +39,7 @@ builder.Services.AddSingleton<IMapper>(new Mapper(MapsterConfig));
 builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto>, TurnoService>();
 builder.Services.AddScoped<IReadTurnoService<TurnoDto>, TurnoService>();
 builder.Services.AddScoped<IWriteEstacionService, EstacionService>();
+builder.Services.AddScoped<IReadTipoServicioService<TipoServicioDto>, TipoServicioService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
