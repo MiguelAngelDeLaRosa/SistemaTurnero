@@ -49,7 +49,9 @@ namespace Turnero.Modelo.Repositorios
 
         public virtual void Update(T Entidad)
         {
-            Set.Update(Entidad);
+            // Solo la entidad raíz: Set.Update recorrería el grafo y marcaría como modificadas
+            // también las relaciones cargadas con Include (ej. el TipoServicio de un Turno)
+            Context.Entry(Entidad).State = EntityState.Modified;
         }
 
         public virtual async Task<bool> DeleteAsync(int Id)
