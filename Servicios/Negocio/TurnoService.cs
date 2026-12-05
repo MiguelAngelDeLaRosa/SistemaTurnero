@@ -14,7 +14,7 @@ namespace Turnero.Servicios.Negocio
     /// Reglas de negocio de los turnos. Trabaja con entidades internamente (a través de
     /// los repositorios) pero hacia afuera solo devuelve DTOs envueltos en un Result.
     /// </summary>
-    public class TurnoService : IWriteTurnoService<TurnoDto, TurnoInsertDto, TurnoUpdateDto>
+    public class TurnoService : IWriteTurnoService<TurnoDto, TurnoInsertDto>, IReadTurnoService<TurnoDto>
     {
         // Número máximo de intentos para guardar un turno si otro tomó el mismo consecutivo al mismo tiempo
         private const int MaximoIntentos = 3;
@@ -52,7 +52,7 @@ namespace Turnero.Servicios.Negocio
             var Turno = Mapper.Map<Turno>(TurnoInsertDto);
             Turno.Estado = TurnoStatus.Esperando;
             Turno.FechaEmision = DateTime.UtcNow;
-            Turno.FechaTurno = DateOnly.FromDateTime(DateTime.Now);
+            Turno.FechaTurno = ObtenerDiaActual();
 
             // Se asigna el tipo de servicio ya existente: el repositorio lo adjunta sin insertarlo
             // de nuevo y permite que el mapeo a TurnoDto incluya NombreServicio
@@ -110,24 +110,34 @@ namespace Turnero.Servicios.Negocio
             => Ex.InnerException is PostgresException PgEx
                && PgEx.SqlState == PostgresErrorCodes.UniqueViolation;
 
-        public Task<Result> LlamarTurno(int IdTurno)
+        /// <summary>
+        /// Día local al que pertenecen los turnos (FechaTurno). Centralizado para que la creación
+        /// y las consultas usen el mismo criterio de "hoy".
+        /// </summary>
+        private static DateOnly ObtenerDiaActual() => DateOnly.FromDateTime(DateTime.Now);
+
+        /// <summary>Obtiene un turno por su Id.</summary>
+        public async Task<Result<TurnoDto>> ObtenerTurnoPorId(int IdTurno)
         {
-            throw new NotImplementedException();
+            var Turno = await ReadTurnoRepository.GetByIdAsync(IdTurno);
+            return Turno is null
+                ? Result<TurnoDto>.Failure("El turno no existe")
+                : Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
         }
 
-        public Task<Result> AtenderTurno(int IdTurno, int IdEstacion)
+        /// <summary>Turnos de un tipo de servicio en la fecha indicada (hoy si es null).</summary>
+        public async Task<Result<IEnumerable<TurnoDto>>> ObtenerTurnosPorTipoServicio(int IdTipoServicio, DateOnly? Fecha = null)
         {
-            throw new NotImplementedException();
+            var Turnos = await ReadTurnoRepository.ObtenerPorTipoServicioAsync(IdTipoServicio, Fecha ?? ObtenerDiaActual());
+            // No haber turnos no es un error: se devuelve la lista vacía
+            return Result<IEnumerable<TurnoDto>>.Success(Mapper.Map<IEnumerable<TurnoDto>>(Turnos));
         }
 
-        public Task<Result> CompletarTurno(int IdTurno)
+        /// <summary>Turnos con el estado indicado en la fecha indicada (hoy si es null).</summary>
+        public async Task<Result<IEnumerable<TurnoDto>>> ObtenerTurnosPorEstado(TurnoStatus Estado, DateOnly? Fecha = null)
         {
-            throw new NotImplementedException();
-        }
-
-        public Task<Result> CancelarTurno(int IdTurno)
-        {
-            throw new NotImplementedException();
+            var Turnos = await ReadTurnoRepository.ObtenerPorEstadoAsync(Estado, Fecha ?? ObtenerDiaActual());
+            return Result<IEnumerable<TurnoDto>>.Success(Mapper.Map<IEnumerable<TurnoDto>>(Turnos));
         }
     }
 }

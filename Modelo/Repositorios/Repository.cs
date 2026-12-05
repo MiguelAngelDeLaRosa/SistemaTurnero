@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Turnero.Modelo.Interfaces;
 
@@ -35,9 +34,6 @@ namespace Turnero.Modelo.Repositorios
 
         public virtual async Task<T?> GetByIdAsync(int Id)
             => await Query().FirstOrDefaultAsync(e => EF.Property<int>(e, NombreClave) == Id);
-
-        public virtual async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> Filtro)
-            => await Query().Where(Filtro).ToListAsync();
 
         // ---------- Escritura ----------
         // Estos métodos solo registran los cambios en el contexto (no tocan la base de datos).

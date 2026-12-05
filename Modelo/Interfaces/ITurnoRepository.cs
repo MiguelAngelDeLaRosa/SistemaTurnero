@@ -1,4 +1,5 @@
 using Turnero.Entidades;
+using Turnero.Enums;
 
 namespace Turnero.Modelo.Interfaces
 {
@@ -10,6 +11,16 @@ namespace Turnero.Modelo.Interfaces
         /// el consecutivo del siguiente turno.
         /// </summary>
         Task<Turno?> ObtenerUltimoTurnoDelDiaAsync(int IdTipoServicio, DateOnly Dia);
+
+        /// <summary>
+        /// Turnos de un tipo de servicio en el día indicado, en orden de llegada.
+        /// </summary>
+        Task<IEnumerable<Turno>> ObtenerPorTipoServicioAsync(int IdTipoServicio, DateOnly Dia);
+
+        /// <summary>
+        /// Turnos con el estado indicado en el día indicado, en orden de llegada.
+        /// </summary>
+        Task<IEnumerable<Turno>> ObtenerPorEstadoAsync(TurnoStatus Estado, DateOnly Dia);
     }
 
     public interface ITurnoWriteRepository : IWriteRepository<Turno>

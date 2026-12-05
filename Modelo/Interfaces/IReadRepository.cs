@@ -1,20 +1,14 @@
-using System.Linq.Expressions;
-
 namespace Turnero.Modelo.Interfaces
 {
     /// <summary>
     /// Operaciones de lectura (consultas) comunes a todas las entidades.
+    /// Las consultas con filtros se declaran como métodos dedicados en la interfaz de cada
+    /// entidad, para que la lógica de consulta no salga del repositorio.
     /// </summary>
     public interface IReadRepository<T> where T : class
     {
         Task<IEnumerable<T>> GetAllAsync();
 
         Task<T?> GetByIdAsync(int Id);
-
-        /// <summary>
-        /// Consulta personalizada: devuelve las entidades que cumplen el Filtro.
-        /// Ej: FindAsync(t => t.Estado == TurnoStatus.Esperando)
-        /// </summary>
-        Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> Filtro);
     }
 }

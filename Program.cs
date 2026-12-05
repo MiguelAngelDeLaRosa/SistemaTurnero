@@ -36,7 +36,9 @@ builder.Services.AddSingleton(MapsterConfig);
 builder.Services.AddSingleton<IMapper>(new Mapper(MapsterConfig));
 
 // Servicios (reglas de negocio)
-builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto, TurnoUpdateDto>, TurnoService>();
+builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto>, TurnoService>();
+builder.Services.AddScoped<IReadTurnoService<TurnoDto>, TurnoService>();
+builder.Services.AddScoped<IWriteEstacionService, EstacionService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

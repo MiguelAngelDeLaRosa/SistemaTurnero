@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Turnero.Entidades;
+using Turnero.Enums;
 using Turnero.Modelo.Interfaces;
 
 namespace Turnero.Modelo.Repositorios
@@ -23,5 +24,19 @@ namespace Turnero.Modelo.Repositorios
                 .OrderByDescending(t => t.Consecutivo)
                 .FirstOrDefaultAsync();
         }
+
+        // Se ordena por FechaEmision y no por Consecutivo porque el consecutivo se reinicia
+        // por tipo de servicio; la hora de emisión refleja el orden real de llegada.
+        public async Task<IEnumerable<Turno>> ObtenerPorTipoServicioAsync(int IdTipoServicio, DateOnly Dia)
+            => await Query()
+                .Where(t => t.IdTipoServicio == IdTipoServicio && t.FechaTurno == Dia)
+                .OrderBy(t => t.FechaEmision)
+                .ToListAsync();
+
+        public async Task<IEnumerable<Turno>> ObtenerPorEstadoAsync(TurnoStatus Estado, DateOnly Dia)
+            => await Query()
+                .Where(t => t.Estado == Estado && t.FechaTurno == Dia)
+                .OrderBy(t => t.FechaEmision)
+                .ToListAsync();
     }
 }

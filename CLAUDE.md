@@ -3,6 +3,9 @@
 - Usar PascalCase ejemplo: NombreVariable
 - Escribir comentarios en el codigo generado acerca de que hace lo que hiciste
 - Las clases de la capa de servicio siempre deben regresar un objeto tipo Result<T> sea sincronas o asincronas
+- No escribas comentarios que repitan lo que hace el codigo. Escribe solo el porque, y solo cuando no se vea en el codigo
+- Siempre hazme las preguntas necesarias antes de crear una solucion.
+- Siempre dame al menos dos soluciones para un problema.
 
 ## Prompts
 - Siempre hacer las preguntas necesarias antes de dar una solucion
