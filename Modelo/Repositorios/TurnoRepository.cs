@@ -14,13 +14,12 @@ namespace Turnero.Modelo.Repositorios
         protected override IQueryable<Turno> Query()
             => base.Query().Include(t => t.TipoServicio).Include(t => t.Estado);
 
-        public async Task<Turno?> ObtenerUltimoTurnoDelDiaAsync(int IdTipoServicio, DateOnly Dia)
+        public async Task<Turno?> ObtenerUltimoTurnoDelDiaAsync(DateOnly Dia)
         {
-            // Busca los turnos del tipo de servicio en ese día (FechaTurno ya es el día local)
-            // y se queda con el de mayor consecutivo. Usa el índice único
-            // (IdTipoServicio, FechaTurno, Consecutivo) y solo trae un registro (LIMIT 1).
+            // Todos los tipos de servicio comparten la cola, por eso no se filtra por tipo.
+            // Usa el índice único (FechaTurno, Consecutivo) y solo trae un registro (LIMIT 1).
             return await Query()
-                .Where(t => t.IdTipoServicio == IdTipoServicio && t.FechaTurno == Dia)
+                .Where(t => t.FechaTurno == Dia)
                 .OrderByDescending(t => t.Consecutivo)
                 .FirstOrDefaultAsync();
         }

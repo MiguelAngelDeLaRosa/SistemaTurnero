@@ -16,8 +16,9 @@ namespace Turnero.Servicios.Negocio
     /// </summary>
     public class TurnoService : IWriteTurnoService<TurnoDto, TurnoInsertDto>, IReadTurnoService<TurnoDto>
     {
-        // Número máximo de intentos para guardar un turno si otro tomó el mismo consecutivo al mismo tiempo
-        private const int MaximoIntentos = 3;
+        // Intentos para guardar si otro turno tomó el mismo consecutivo al mismo tiempo; es mayor
+        // porque todos los tipos de servicio compiten por el mismo número (una sola cola)
+        private const int MaximoIntentos = 5;
 
         private readonly ITurnoWriteRepository WriteTurnoRepository;
         private readonly ITurnoReadRepository ReadTurnoRepository;
@@ -37,7 +38,7 @@ namespace Turnero.Servicios.Negocio
 
         /// <summary>
         /// Crea un turno nuevo para el tipo de servicio indicado, con número
-        /// "SIGLAS-000" y consecutivo que se reinicia cada día por tipo de servicio.
+        /// "SIGLAS-000". El consecutivo es único por día para todos los tipos de servicio (una sola cola).
         /// </summary>
         public async Task<Result<TurnoDto>> TomarTurno(TurnoInsertDto TurnoInsertDto)
         {
@@ -57,7 +58,7 @@ namespace Turnero.Servicios.Negocio
             // 3. Registrar el turno en el contexto (todavía no se guarda en la BD)
             WriteTurnoRepository.Add(Turno);
 
-            // 4. Calcular consecutivo y guardar. Si dos turnos del mismo servicio se crean al mismo
+            // 4. Calcular consecutivo y guardar. Si dos turnos se crean al mismo
             //    tiempo, ambos pueden calcular el mismo consecutivo; el índice único de la BD rechaza
             //    el segundo y aquí se recalcula y se vuelve a intentar.
             for (int Intento = 1; Intento <= MaximoIntentos; Intento++)
@@ -89,12 +90,12 @@ namespace Turnero.Servicios.Negocio
         }
 
         /// <summary>
-        /// Asigna al turno el siguiente consecutivo del día para su tipo de servicio
+        /// Asigna al turno el siguiente consecutivo del día (compartido por todos los tipos de servicio)
         /// y arma el número visible (ej. "CAJ-005").
         /// </summary>
         private async Task AsignarConsecutivoAsync(Turno Turno, string Siglas)
         {
-            var UltimoTurno = await ReadTurnoRepository.ObtenerUltimoTurnoDelDiaAsync(Turno.IdTipoServicio, Turno.FechaTurno);
+            var UltimoTurno = await ReadTurnoRepository.ObtenerUltimoTurnoDelDiaAsync(Turno.FechaTurno);
 
             // Si es el primer turno del día no hay "último" y se empieza en 1
             Turno.Consecutivo = (UltimoTurno?.Consecutivo ?? 0) + 1;
@@ -104,7 +105,7 @@ namespace Turnero.Servicios.Negocio
 
         /// <summary>
         /// Indica si el error al guardar fue por violar el índice único
-        /// (IdTipoServicio, FechaTurno, Consecutivo), es decir, un consecutivo repetido.
+        /// (FechaTurno, Consecutivo), es decir, un consecutivo repetido.
         /// </summary>
         private static bool EsConsecutivoDuplicado(DbUpdateException Ex)
             => Ex.InnerException is PostgresException PgEx

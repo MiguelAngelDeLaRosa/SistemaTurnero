@@ -51,10 +51,10 @@ namespace Turnero.Modelo
                 entity.Property(t => t.Consecutivo).IsRequired();
                 entity.Property(t => t.FechaTurno).IsRequired();
 
-                // Índice único: no puede repetirse un consecutivo para el mismo tipo de servicio
-                // en el mismo día (la BD rechaza duplicados aunque dos turnos se creen a la vez).
-                // También acelera la búsqueda del último turno del día.
-                entity.HasIndex(t => new { t.IdTipoServicio, t.FechaTurno, t.Consecutivo })
+                // Una sola cola por día para todos los tipos de servicio: el consecutivo no puede
+                // repetirse en el mismo día (la BD rechaza duplicados aunque dos turnos se creen
+                // a la vez). También acelera la búsqueda del último turno del día.
+                entity.HasIndex(t => new { t.FechaTurno, t.Consecutivo })
                       .IsUnique();
 
                 // Turno * -> 1 TipoServicio

@@ -169,9 +169,11 @@ namespace Turnero.Migrations
 
                     b.HasKey("IdTurno");
 
+                    b.HasIndex("IdTipoServicio");
+
                     b.HasIndex("NumeroEstatus");
 
-                    b.HasIndex("IdTipoServicio", "FechaTurno", "Consecutivo")
+                    b.HasIndex("FechaTurno", "Consecutivo")
                         .IsUnique();
 
                     b.ToTable("Turnos", (string)null);
