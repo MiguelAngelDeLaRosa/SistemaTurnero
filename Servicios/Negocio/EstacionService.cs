@@ -45,9 +45,9 @@ namespace Turnero.Servicios.Negocio
             // en el contexto si la estación no puede atenderlo
             var Estacion = await ReadEstacionRepository.GetByIdAsync(IdEstacion);
             if (Estacion is null)
-                return Result.Failure("La estación no existe");
+                return Result.Failure("La estación no existe", TipoError.NoEncontrado);
             if (Estacion.IdTurnoActual is not null)
-                return Result.Failure("La estación ya está atendiendo otro turno");
+                return Result.Failure("La estación ya está atendiendo otro turno", TipoError.Conflicto);
 
             var Cambio = await CambiarEstadoAsync(IdTurno, "atender", TurnoStatus.EnServicio,
                                                   t => t.FechaEnServicio = DateTime.UtcNow,
@@ -100,10 +100,10 @@ namespace Turnero.Servicios.Negocio
         {
             var Turno = await ReadTurnoRepository.GetByIdAsync(IdTurno);
             if (Turno is null)
-                return Result.Failure("El turno no existe");
+                return Result.Failure("El turno no existe", TipoError.NoEncontrado);
 
             if (!EstadosPermitidos.Contains(Turno.NumeroEstatus))
-                return Result.Failure($"No se puede {Accion} un turno en estado {Turno.Estado.Estatus}");
+                return Result.Failure($"No se puede {Accion} un turno en estado {Turno.Estado.Estatus}", TipoError.Conflicto);
 
             Turno.NumeroEstatus = NuevoEstado;
             AsignarFecha(Turno);

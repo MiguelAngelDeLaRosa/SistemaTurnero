@@ -1,4 +1,6 @@
-﻿namespace Turnero.Utils
+﻿using Turnero.Enums;
+
+namespace Turnero.Utils
 {
     /// <summary>
     /// Resultado de una operación de la capa de servicio que no devuelve datos
@@ -9,8 +11,13 @@
         public bool IsSuccess { get; init; }
         public string? ErrorMessage { get; init; }
 
+        // Tipo de error de negocio (no un código HTTP) para que la capa web decida cómo
+        // presentarlo sin que el servicio dependa de HTTP. Es null cuando la operación tuvo éxito.
+        public TipoError? TipoError { get; init; }
+
         public static Result Success() => new Result { IsSuccess = true };
-        public static Result Failure(string ErrorMessage) => new Result { IsSuccess = false, ErrorMessage = ErrorMessage };
+        public static Result Failure(string ErrorMessage, TipoError TipoError)
+            => new Result { IsSuccess = false, ErrorMessage = ErrorMessage, TipoError = TipoError };
     }
 
     /// <summary>
@@ -24,6 +31,7 @@
         public static Result<T> Success(T Value) => new Result<T> { IsSuccess = true, Value = Value };
 
         // "new" oculta el Failure de la clase base para que devuelva Result<T> y no Result
-        public static new Result<T> Failure(string ErrorMessage) => new Result<T> { IsSuccess = false, ErrorMessage = ErrorMessage };
+        public static new Result<T> Failure(string ErrorMessage, TipoError TipoError)
+            => new Result<T> { IsSuccess = false, ErrorMessage = ErrorMessage, TipoError = TipoError };
     }
 }

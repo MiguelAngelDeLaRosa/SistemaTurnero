@@ -44,7 +44,7 @@ namespace Turnero.Servicios.Negocio
             // 1. El tipo de servicio debe existir: de él se toman las siglas del número de turno
             var TipoServicio = await TipoServicioReadRepository.GetByIdAsync(TurnoInsertDto.IdTipoServicio);
             if (TipoServicio is null)
-                return Result<TurnoDto>.Failure("El tipo de servicio no existe");
+                return Result<TurnoDto>.Failure("El tipo de servicio no existe", TipoError.Validacion);
 
             // 2. Crear la entidad a partir del DTO (copia IdTipoServicio) y completar los datos
             //    iniciales: empieza esperando, con la fecha/hora de emisión (UTC) y el día local
@@ -80,12 +80,12 @@ namespace Turnero.Servicios.Negocio
                 catch (DbUpdateException Ex) when (EsConsecutivoDuplicado(Ex))
                 {
                     // Se agotaron los intentos
-                    return Result<TurnoDto>.Failure("No se pudo generar el número de turno, intente de nuevo");
+                    return Result<TurnoDto>.Failure("No se pudo generar el número de turno, intente de nuevo", TipoError.Conflicto);
                 }
             }
 
             // No se llega aquí: el ciclo siempre regresa (éxito o fallo) en el último intento
-            return Result<TurnoDto>.Failure("No se pudo generar el número de turno, intente de nuevo");
+            return Result<TurnoDto>.Failure("No se pudo generar el número de turno, intente de nuevo", TipoError.Conflicto);
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ namespace Turnero.Servicios.Negocio
         {
             var Turno = await ReadTurnoRepository.GetByIdAsync(IdTurno);
             return Turno is null
-                ? Result<TurnoDto>.Failure("El turno no existe")
+                ? Result<TurnoDto>.Failure("El turno no existe", TipoError.NoEncontrado)
                 : Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
         }
 
@@ -129,14 +129,14 @@ namespace Turnero.Servicios.Negocio
         public async Task<Result<TurnoDto>> ObtenerTurnoPorNumero(string NumeroTurno, DateOnly? Fecha = null)
         {
             if (string.IsNullOrWhiteSpace(NumeroTurno))
-                return Result<TurnoDto>.Failure("El número de turno es obligatorio");
+                return Result<TurnoDto>.Failure("El número de turno es obligatorio", TipoError.Validacion);
 
             // Se normaliza porque el cliente puede escribirlo con espacios o en minúsculas
             var Turno = await ReadTurnoRepository.ObtenerPorNumeroTurnoAsync(
                 NumeroTurno.Trim().ToUpperInvariant(), Fecha ?? ObtenerDiaActual());
 
             return Turno is null
-                ? Result<TurnoDto>.Failure("El turno no existe")
+                ? Result<TurnoDto>.Failure("El turno no existe", TipoError.NoEncontrado)
                 : Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
         }
 

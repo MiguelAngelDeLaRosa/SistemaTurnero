@@ -1,6 +1,9 @@
+using System.Net;
 using Mapster;
+using Microsoft.AspNetCore.Mvc;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Turnero.Mapper;
 using Turnero.Modelo;
 using Turnero.Modelo.Interfaces;
@@ -8,6 +11,7 @@ using Turnero.Modelo.Repositorios;
 using Turnero.DTOs;
 using Turnero.Servicios.Interfaces;
 using Turnero.Servicios.Negocio;
+using Turnero.Utils;
 
 // Carga las variables del archivo .env (ej. ConnectionStrings__TurneroConnection)
 DotNetEnv.Env.Load();
@@ -41,7 +45,22 @@ builder.Services.AddScoped<IReadTurnoService<TurnoDto>, TurnoService>();
 builder.Services.AddScoped<IWriteEstacionService, EstacionService>();
 builder.Services.AddScoped<IReadTipoServicioService<TipoServicioDto>, TipoServicioService>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(Opciones =>
+    {
+        // [ApiController] responde solo los datos inválidos con ProblemDetails; se reemplaza
+        // para que también lleguen con el formato Respuesta, con los errores por campo en Value
+        Opciones.InvalidModelStateResponseFactory = Contexto =>
+        {
+            var Errores = Contexto.ModelState
+                .Where(Campo => Campo.Value!.Errors.Count > 0)
+                .ToDictionary(Campo => Campo.Key,
+                              Campo => Campo.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+
+            return new BadRequestObjectResult(
+                Respuesta.Fallo("Datos inválidos", HttpStatusCode.BadRequest, Errores));
+        };
+    });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -51,6 +70,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // Interfaz para probar los endpoints en /scalar; lee el documento de MapOpenApi.
+    // Solo en desarrollo para no exponer la documentación de la API en producción
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

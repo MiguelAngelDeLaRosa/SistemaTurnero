@@ -1,5 +1,6 @@
 using MapsterMapper;
 using Turnero.DTOs;
+using Turnero.Enums;
 using Turnero.Modelo.Interfaces;
 using Turnero.Servicios.Interfaces;
 using Turnero.Utils;
@@ -31,7 +32,7 @@ namespace Turnero.Servicios.Negocio
         {
             var TipoServicio = await ReadTipoServicioRepository.GetByIdAsync(IdTipoServicio);
             return TipoServicio is null
-                ? Result<TipoServicioDto>.Failure("El tipo de servicio no existe")
+                ? Result<TipoServicioDto>.Failure("El tipo de servicio no existe", TipoError.NoEncontrado)
                 : Result<TipoServicioDto>.Success(Mapper.Map<TipoServicioDto>(TipoServicio));
         }
     }
