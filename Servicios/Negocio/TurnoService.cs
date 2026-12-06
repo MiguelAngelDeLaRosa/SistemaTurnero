@@ -98,7 +98,8 @@ namespace Turnero.Servicios.Negocio
 
             // Si es el primer turno del día no hay "último" y se empieza en 1
             Turno.Consecutivo = (UltimoTurno?.Consecutivo ?? 0) + 1;
-            Turno.NumeroTurno = $"{Siglas}-{Turno.Consecutivo:000}";
+            // En mayúsculas para que coincida con la búsqueda por número, que normaliza la entrada
+            Turno.NumeroTurno = $"{Siglas.ToUpperInvariant()}-{Turno.Consecutivo:000}";
         }
 
         /// <summary>
@@ -119,6 +120,21 @@ namespace Turnero.Servicios.Negocio
         public async Task<Result<TurnoDto>> ObtenerTurnoPorId(int IdTurno)
         {
             var Turno = await ReadTurnoRepository.GetByIdAsync(IdTurno);
+            return Turno is null
+                ? Result<TurnoDto>.Failure("El turno no existe")
+                : Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));
+        }
+
+        /// <summary>Turno por su número (ej. "CAJ-005") en la fecha indicada (hoy si es null).</summary>
+        public async Task<Result<TurnoDto>> ObtenerTurnoPorNumero(string NumeroTurno, DateOnly? Fecha = null)
+        {
+            if (string.IsNullOrWhiteSpace(NumeroTurno))
+                return Result<TurnoDto>.Failure("El número de turno es obligatorio");
+
+            // Se normaliza porque el cliente puede escribirlo con espacios o en minúsculas
+            var Turno = await ReadTurnoRepository.ObtenerPorNumeroTurnoAsync(
+                NumeroTurno.Trim().ToUpperInvariant(), Fecha ?? ObtenerDiaActual());
+
             return Turno is null
                 ? Result<TurnoDto>.Failure("El turno no existe")
                 : Result<TurnoDto>.Success(Mapper.Map<TurnoDto>(Turno));

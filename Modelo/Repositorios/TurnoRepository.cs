@@ -38,5 +38,10 @@ namespace Turnero.Modelo.Repositorios
                 .Where(t => t.NumeroEstatus == Estado && t.FechaTurno == Dia)
                 .OrderBy(t => t.FechaEmision)
                 .ToListAsync();
+
+        // El número se repite cada día, por eso siempre se filtra también por FechaTurno
+        public async Task<Turno?> ObtenerPorNumeroTurnoAsync(string NumeroTurno, DateOnly Dia)
+            => await Query()
+                .FirstOrDefaultAsync(t => t.NumeroTurno == NumeroTurno && t.FechaTurno == Dia);
     }
 }

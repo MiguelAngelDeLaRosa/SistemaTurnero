@@ -21,6 +21,11 @@ namespace Turnero.Modelo.Interfaces
         /// Turnos con el estado indicado en el día indicado, en orden de llegada.
         /// </summary>
         Task<IEnumerable<Turno>> ObtenerPorEstadoAsync(TurnoStatus Estado, DateOnly Dia);
+
+        /// <summary>
+        /// Turno con el número indicado (ej. "CAJ-005") en el día indicado, o null si no existe.
+        /// </summary>
+        Task<Turno?> ObtenerPorNumeroTurnoAsync(string NumeroTurno, DateOnly Dia);
     }
 
     public interface ITurnoWriteRepository : IWriteRepository<Turno>

@@ -31,6 +31,10 @@ namespace Turnero.Modelo
                 entity.Property(ts => ts.Siglas)
                       .IsRequired()
                       .HasMaxLength(3);
+
+                // Únicas porque forman el NumeroTurno ("CAJ-005"): si dos servicios compartieran
+                // siglas, el mismo número aparecería dos veces en un día
+                entity.HasIndex(ts => ts.Siglas).IsUnique();
             });
 
             modelBuilder.Entity<Turno>(entity =>

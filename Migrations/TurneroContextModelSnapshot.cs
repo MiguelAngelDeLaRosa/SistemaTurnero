@@ -124,6 +124,9 @@ namespace Turnero.Migrations
 
                     b.HasKey("IdTipoServicio");
 
+                    b.HasIndex("Siglas")
+                        .IsUnique();
+
                     b.ToTable("TiposServicio", (string)null);
                 });
 

@@ -11,6 +11,7 @@ namespace Turnero.Servicios.Interfaces
     public interface IReadTurnoService<T>
     {
         Task<Result<T>> ObtenerTurnoPorId(int IdTurno);
+        Task<Result<T>> ObtenerTurnoPorNumero(string NumeroTurno, DateOnly? Fecha = null);
         Task<Result<IEnumerable<T>>> ObtenerTurnosPorTipoServicio(int IdTipoServicio, DateOnly? Fecha = null);
         Task<Result<IEnumerable<T>>> ObtenerTurnosPorEstado(TurnoStatus Estado, DateOnly? Fecha = null);
     }
