@@ -26,4 +26,12 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
+  <!-- El SDK incluye todos los archivos de las subcarpetas; sin esto la API compilaría
+       también el proyecto de pruebas (sus .cs y su obj/) -->
+  <ItemGroup>
+    <Compile Remove="Turnero.Tests/**" />
+    <Content Remove="Turnero.Tests/**" />
+    <None Remove="Turnero.Tests/**" />
+  </ItemGroup>
+
 </Project>
