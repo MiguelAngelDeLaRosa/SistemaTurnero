@@ -1,0 +1,42 @@
+name: Pruebas
+
+on:
+  push:
+    branches: ['**']
+  # Valida el resultado del merge antes de integrar a las ramas principales
+  pull_request:
+    branches: [develop, main]
+
+# Un push nuevo a la misma rama cancela la ejecución anterior, que ya quedó obsoleta
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar paquetes
+        run: dotnet restore Turnero.slnx
+
+      - name: Compilar
+        run: dotnet build Turnero.slnx --no-restore -c Release
+
+      # Las pruebas usan SQLite en memoria: no requieren Postgres ni el archivo .env
+      - name: Ejecutar pruebas
+        run: dotnet test Turnero.slnx --no-build -c Release --logger trx --results-directory TestResults
+
+      # Se sube aunque fallen las pruebas, para poder revisar cuál falló
+      - name: Publicar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas
+          path: TestResults
