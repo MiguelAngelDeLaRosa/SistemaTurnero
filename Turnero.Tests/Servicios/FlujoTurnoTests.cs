@@ -25,15 +25,12 @@ namespace Turnero.Tests.Servicios
             Assert.Equal("Esperando", Turno.Estatus);
             Assert.Equal("Caja", Turno.NombreServicio);
 
-            // 2. Llamar
-            using (var Contexto = BaseDatos.CrearContexto())
-            {
-                var Resultado = await BaseDatos.CrearEstacionService(Contexto).LlamarTurno(Turno.IdTurno);
-                Assert.True(Resultado.IsSuccess, Resultado.ErrorMessage);
-            }
+            // 2. Llamar desde la estación: desde aquí la estación queda ocupada con el turno
+            await LlamarAsync(Turno.IdTurno, BaseDatos.IdEstacion);
             var Llamado = await ObtenerTurnoAsync(Turno.IdTurno);
             Assert.Equal(TurnoStatus.Llamando, Llamado.NumeroEstatus);
             Assert.NotNull(Llamado.FechaLlamado);
+            Assert.Equal(Turno.IdTurno, await BaseDatos.ObtenerTurnoActualDeEstacionAsync());
 
             // 3. Atender en la estación
             using (var Contexto = BaseDatos.CrearContexto())
@@ -63,16 +60,54 @@ namespace Turnero.Tests.Servicios
         {
             var Turno = await TomarTurnoAsync();
 
-            using (var Contexto = BaseDatos.CrearContexto())
-            {
-                var Resultado = await BaseDatos.CrearEstacionService(Contexto).CancelarTurno(Turno.IdTurno);
-                Assert.True(Resultado.IsSuccess, Resultado.ErrorMessage);
-            }
+            await CancelarAsync(Turno.IdTurno);
 
             var Cancelado = await ObtenerTurnoAsync(Turno.IdTurno);
             Assert.Equal(TurnoStatus.Cancelado, Cancelado.NumeroEstatus);
             Assert.Equal("Cancelado", Cancelado.Estatus);
             Assert.NotNull(Cancelado.FechaFinalizado);
+        }
+
+        [Fact]
+        public async Task CancelarTurno_TurnoLlamado_QuedaCanceladoYLiberaEstacion()
+        {
+            var Turno = await TomarTurnoAsync();
+            await LlamarAsync(Turno.IdTurno, BaseDatos.IdEstacion);
+
+            await CancelarAsync(Turno.IdTurno);
+
+            var Cancelado = await ObtenerTurnoAsync(Turno.IdTurno);
+            Assert.Equal(TurnoStatus.Cancelado, Cancelado.NumeroEstatus);
+            Assert.Null(await BaseDatos.ObtenerTurnoActualDeEstacionAsync());
+        }
+
+        [Fact]
+        public async Task AtenderTurno_EstacionDistintaALaQueLlamo_DevuelveConflicto()
+        {
+            var Turno = await TomarTurnoAsync();
+            await LlamarAsync(Turno.IdTurno, BaseDatos.IdEstacion);
+
+            using var Contexto = BaseDatos.CrearContexto();
+            var Resultado = await BaseDatos.CrearEstacionService(Contexto).AtenderTurno(Turno.IdTurno, BaseDatos.IdOtraEstacion);
+
+            Assert.False(Resultado.IsSuccess);
+            Assert.Equal(TipoError.Conflicto, Resultado.TipoError);
+            // El turno no debe avanzar si la estación es incorrecta
+            Assert.Equal(TurnoStatus.Llamando, (await ObtenerTurnoAsync(Turno.IdTurno)).NumeroEstatus);
+        }
+
+        private async Task LlamarAsync(int IdTurno, int IdEstacion)
+        {
+            using var Contexto = BaseDatos.CrearContexto();
+            var Resultado = await BaseDatos.CrearEstacionService(Contexto).LlamarTurno(IdTurno, IdEstacion);
+            Assert.True(Resultado.IsSuccess, Resultado.ErrorMessage);
+        }
+
+        private async Task CancelarAsync(int IdTurno)
+        {
+            using var Contexto = BaseDatos.CrearContexto();
+            var Resultado = await BaseDatos.CrearEstacionService(Contexto).CancelarTurno(IdTurno);
+            Assert.True(Resultado.IsSuccess, Resultado.ErrorMessage);
         }
 
         private async Task<TurnoDto> TomarTurnoAsync()

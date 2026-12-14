@@ -27,11 +27,11 @@
   </ItemGroup>
 
   <!-- El SDK incluye todos los archivos de las subcarpetas; sin esto la API compilaría
-       también el proyecto de pruebas (sus .cs y su obj/) -->
+       también los otros proyectos de la solución (sus .cs, su obj/ y su wwwroot) -->
   <ItemGroup>
-    <Compile Remove="Turnero.Tests/**" />
-    <Content Remove="Turnero.Tests/**" />
-    <None Remove="Turnero.Tests/**" />
+    <Compile Remove="Turnero.Tests/**;Turnero.Web/**" />
+    <Content Remove="Turnero.Tests/**;Turnero.Web/**" />
+    <None Remove="Turnero.Tests/**;Turnero.Web/**" />
   </ItemGroup>
 
 </Project>

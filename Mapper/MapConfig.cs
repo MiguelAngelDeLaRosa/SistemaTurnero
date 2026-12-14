@@ -15,6 +15,14 @@ namespace Turnero.Mapper
         {
             RegistrarTurno(Config);
             RegistrarTipoServicio(Config);
+            RegistrarEstacion(Config);
+        }
+
+        /// <summary>Mapeos de la entidad Estacion y sus DTOs.</summary>
+        private static void RegistrarEstacion(TypeAdapterConfig Config)
+        {
+            // TurnoActual reutiliza el mapeo Turno -> TurnoDto (NombreServicio y Estatus incluidos)
+            Config.NewConfig<Estacion, EstacionDto>();
         }
 
         /// <summary>Mapeos de la entidad TipoServicio y sus DTOs.</summary>

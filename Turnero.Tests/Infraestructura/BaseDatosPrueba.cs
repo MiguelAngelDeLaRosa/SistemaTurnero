@@ -22,6 +22,8 @@ namespace Turnero.Tests.Infraestructura
 
         public int IdTipoServicio { get; }
         public int IdEstacion { get; }
+        // Segunda estación para probar que una estación no opera el turno que llamó otra
+        public int IdOtraEstacion { get; }
 
         public BaseDatosPrueba()
         {
@@ -40,11 +42,13 @@ namespace Turnero.Tests.Infraestructura
 
             var TipoServicio = new TipoServicio { NombreServicio = "Caja", Siglas = "CAJ" };
             var Estacion = new Estacion { NombreEstacion = "Ventanilla 1" };
-            Contexto.AddRange(TipoServicio, Estacion);
+            var OtraEstacion = new Estacion { NombreEstacion = "Ventanilla 2" };
+            Contexto.AddRange(TipoServicio, Estacion, OtraEstacion);
             Contexto.SaveChanges();
 
             IdTipoServicio = TipoServicio.IdTipoServicio;
             IdEstacion = Estacion.IdEstacion;
+            IdOtraEstacion = OtraEstacion.IdEstacion;
         }
 
         /// <summary>
@@ -65,15 +69,15 @@ namespace Turnero.Tests.Infraestructura
         {
             var TurnoRepository = new TurnoRepository(Contexto);
             var EstacionRepository = new EstacionRepository(Contexto);
-            return new EstacionService(TurnoRepository, TurnoRepository, EstacionRepository, EstacionRepository);
+            return new EstacionService(TurnoRepository, TurnoRepository, EstacionRepository, EstacionRepository, Mapper);
         }
 
-        /// <summary>Turno que atiende actualmente la estación de prueba (null = libre).</summary>
+        /// <summary>Turno asignado actualmente a la estación de prueba (null = libre).</summary>
         public async Task<int?> ObtenerTurnoActualDeEstacionAsync()
         {
             using var Contexto = CrearContexto();
-            var Estacion = await new EstacionRepository(Contexto).GetByIdAsync(IdEstacion);
-            return Estacion!.IdTurnoActual;
+            var Resultado = await CrearEstacionService(Contexto).ObtenerEstacionPorId(IdEstacion);
+            return Resultado.Value!.IdTurnoActual;
         }
 
         public void Dispose() => Conexion.Dispose();

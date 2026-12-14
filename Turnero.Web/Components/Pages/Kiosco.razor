@@ -1,0 +1,106 @@
+@page "/kiosco"
+@layout PantallaCompletaLayout
+@implements IDisposable
+@inject TurneroApiClient Api
+
+<PageTitle>Kiosco - Turnero</PageTitle>
+
+<div class="kiosco">
+    @if (TurnoTomado is not null)
+    {
+        <div class="ticket">
+            <p class="ticket-titulo">Su turno es</p>
+            <p class="ticket-numero">@TurnoTomado.NumeroTurno</p>
+            <p class="ticket-servicio">@TurnoTomado.NombreServicio</p>
+            <p class="ticket-nota">Espere a ser llamado en la pantalla</p>
+        </div>
+    }
+    else
+    {
+        <h1 class="kiosco-titulo">Bienvenido</h1>
+        <p class="kiosco-subtitulo">Seleccione el servicio que necesita</p>
+
+        @if (Error is not null)
+        {
+            <div class="alert alert-danger kiosco-error">@Error</div>
+        }
+
+        @if (TiposServicio is null)
+        {
+            <p class="kiosco-subtitulo">Cargando...</p>
+        }
+        else
+        {
+            <div class="servicios">
+                @foreach (var TipoServicio in TiposServicio)
+                {
+                    <button class="btn-servicio" disabled="@Procesando" @onclick="() => TomarTurno(TipoServicio.IdTipoServicio)">
+                        <span class="btn-servicio-siglas">@TipoServicio.Siglas</span>
+                        <span>@TipoServicio.NombreServicio</span>
+                    </button>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    // Tiempo que el número queda en pantalla antes de volver a la selección para el siguiente cliente
+    private static readonly TimeSpan TiempoTicket = TimeSpan.FromSeconds(5);
+
+    private List<TipoServicioModelo>? TiposServicio;
+    private TurnoModelo? TurnoTomado;
+    private string? Error;
+    // Evita que un doble toque en la pantalla genere dos turnos
+    private bool Procesando;
+    private readonly CancellationTokenSource Cancelacion = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var Respuesta = await Api.ObtenerTiposServicio();
+        if (Respuesta.Exito)
+            TiposServicio = Respuesta.Value;
+        else
+        {
+            TiposServicio = [];
+            Error = Respuesta.Mensaje;
+        }
+    }
+
+    private async Task TomarTurno(int IdTipoServicio)
+    {
+        if (Procesando)
+            return;
+
+        Procesando = true;
+        Error = null;
+
+        var Respuesta = await Api.TomarTurno(IdTipoServicio);
+        Procesando = false;
+
+        if (!Respuesta.Exito)
+        {
+            Error = Respuesta.Mensaje;
+            return;
+        }
+
+        TurnoTomado = Respuesta.Value;
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(TiempoTicket, Cancelacion.Token);
+            TurnoTomado = null;
+        }
+        catch (TaskCanceledException)
+        {
+            // Se salió de la página antes de que terminara la espera
+        }
+    }
+
+    public void Dispose()
+    {
+        Cancelacion.Cancel();
+        Cancelacion.Dispose();
+    }
+}

@@ -1,0 +1,59 @@
+﻿@page "/"
+@inject TurneroApiClient Api
+
+<PageTitle>Turnero</PageTitle>
+
+<h1>Turnero</h1>
+
+<div class="row g-3 my-3">
+    <div class="col-md-6">
+        <a class="card h-100 text-decoration-none" href="kiosco">
+            <div class="card-body">
+                <h5 class="card-title">Kiosco</h5>
+                <p class="card-text text-muted">Pantalla táctil donde el cliente toma su turno.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="card h-100 text-decoration-none" href="pantalla">
+            <div class="card-body">
+                <h5 class="card-title">Pantalla de llamado</h5>
+                <p class="card-text text-muted">Para la TV de la sala de espera: turnos llamados y en espera.</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<h2 class="h4 mt-4">Paneles de estación</h2>
+
+@if (Respuesta is null)
+{
+    <p class="text-muted">Cargando estaciones...</p>
+}
+else if (!Respuesta.Exito)
+{
+    <div class="alert alert-danger">@Respuesta.Mensaje</div>
+}
+else if (Respuesta.Value!.Count == 0)
+{
+    <p class="text-muted">No hay estaciones registradas.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var Estacion in Respuesta.Value)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between" href="estacion/@Estacion.IdEstacion">
+                <span>@Estacion.NombreEstacion</span>
+                <span class="text-muted">@(Estacion.TurnoActual?.NumeroTurno ?? "Libre")</span>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private RespuestaApi<List<EstacionModelo>>? Respuesta;
+
+    protected override async Task OnInitializedAsync()
+        => Respuesta = await Api.ObtenerEstaciones();
+}

@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="Turnero.csproj" />
   <Project Path="Turnero.Tests/Turnero.Tests.csproj" />
+  <Project Path="Turnero.Web/Turnero.Web.csproj" />
 </Solution>

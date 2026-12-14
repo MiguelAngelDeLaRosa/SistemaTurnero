@@ -1,0 +1,109 @@
+/* Pensada para una TV: letra grande y alto contraste para leerse a distancia */
+.pantalla {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 2rem;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.titulo {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #cbd5e1;
+}
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    border-radius: 1.25rem;
+    background: #1e293b;
+}
+
+.tarjeta-numero {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.tarjeta-estacion {
+    font-size: 2rem;
+    color: #cbd5e1;
+}
+
+.tarjeta-estado {
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.tarjeta.libre .tarjeta-numero {
+    color: #475569;
+}
+
+.tarjeta.en-servicio {
+    background: #14532d;
+}
+
+/* El parpadeo atrae la mirada hacia el turno que se acaba de llamar */
+.tarjeta.llamando {
+    background: #b45309;
+    animation: parpadeo 1s ease-in-out infinite alternate;
+}
+
+@keyframes parpadeo {
+    from {
+        background: #b45309;
+        transform: scale(1);
+    }
+
+    to {
+        background: #f59e0b;
+        transform: scale(1.03);
+    }
+}
+
+.espera {
+    background: #1e293b;
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+}
+
+.lista-espera {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .lista-espera li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #334155;
+    }
+
+.espera-numero {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.espera-servicio {
+    font-size: 1.1rem;
+    color: #94a3b8;
+}
+
+.vacio {
+    font-size: 1.25rem;
+    color: #94a3b8;
+}

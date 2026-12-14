@@ -9,6 +9,7 @@ using Turnero.Modelo;
 using Turnero.Modelo.Interfaces;
 using Turnero.Modelo.Repositorios;
 using Turnero.DTOs;
+using Turnero.Hubs;
 using Turnero.Servicios.Interfaces;
 using Turnero.Servicios.Negocio;
 using Turnero.Utils;
@@ -43,6 +44,7 @@ builder.Services.AddSingleton<IMapper>(new Mapper(MapsterConfig));
 builder.Services.AddScoped<IWriteTurnoService<TurnoDto, TurnoInsertDto>, TurnoService>();
 builder.Services.AddScoped<IReadTurnoService<TurnoDto>, TurnoService>();
 builder.Services.AddScoped<IWriteEstacionService, EstacionService>();
+builder.Services.AddScoped<IReadEstacionService<EstacionDto>, EstacionService>();
 builder.Services.AddScoped<IReadTipoServicioService<TipoServicioDto>, TipoServicioService>();
 
 builder.Services.AddControllers()
@@ -64,6 +66,9 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Avisos en tiempo real a las pantallas (Turnero.Web) cuando cambia un turno
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -81,5 +86,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<TurnosHub>(TurnosHub.Ruta);
 
 app.Run();

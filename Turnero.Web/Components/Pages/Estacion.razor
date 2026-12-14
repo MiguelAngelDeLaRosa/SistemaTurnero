@@ -1,0 +1,157 @@
+@page "/estacion/{IdEstacion:int}"
+@implements IDisposable
+@inject TurneroApiClient Api
+@inject TurnosTiempoReal TiempoReal
+
+<PageTitle>@(Datos?.NombreEstacion ?? "Estación") - Turnero</PageTitle>
+
+@if (Datos is null)
+{
+    @if (Error is not null)
+    {
+        <div class="alert alert-danger">@Error</div>
+    }
+    else
+    {
+        <p class="text-muted">Cargando estación...</p>
+    }
+}
+else
+{
+    <h1>@Datos.NombreEstacion</h1>
+
+    @if (Error is not null)
+    {
+        <div class="alert alert-danger alert-dismissible">
+            @Error
+            <button type="button" class="btn-close" @onclick="() => Error = null"></button>
+        </div>
+    }
+
+    <div class="card my-3">
+        <div class="card-body text-center">
+            @if (Datos.TurnoActual is { } Turno)
+            {
+                <p class="text-muted mb-1">Turno actual</p>
+                <p class="turno-actual">@Turno.NumeroTurno</p>
+                <p>
+                    @Turno.NombreServicio ·
+                    <span class="badge @(Turno.NumeroEstatus == EstadoTurno.Llamando ? "text-bg-warning" : "text-bg-success")">@Turno.Estatus</span>
+                </p>
+
+                @if (Turno.NumeroEstatus == EstadoTurno.Llamando)
+                {
+                    <button class="btn btn-success btn-lg me-2" disabled="@Procesando" @onclick="() => Ejecutar(() => Api.Atender(Turno.IdTurno, IdEstacion))">Atender</button>
+                    <button class="btn btn-outline-danger btn-lg" disabled="@Procesando" @onclick="() => Ejecutar(() => Api.Cancelar(Turno.IdTurno))">No se presentó / Cancelar</button>
+                }
+                else if (Turno.NumeroEstatus == EstadoTurno.EnServicio)
+                {
+                    <button class="btn btn-primary btn-lg" disabled="@Procesando" @onclick="() => Ejecutar(() => Api.Completar(Turno.IdTurno))">Completar</button>
+                }
+            }
+            else
+            {
+                <p class="text-muted mb-3">Estación libre</p>
+                <button class="btn btn-primary btn-lg" disabled="@(Procesando || EnEspera.Count == 0)"
+                        @onclick="() => Ejecutar(() => Api.Llamar(EnEspera[0].IdTurno, IdEstacion))">
+                    Llamar siguiente
+                </button>
+            }
+        </div>
+    </div>
+
+    <h2 class="h5">En espera (@EnEspera.Count)</h2>
+    @if (EnEspera.Count == 0)
+    {
+        <p class="text-muted">No hay turnos en espera.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var TurnoEspera in EnEspera)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><strong>@TurnoEspera.NumeroTurno</strong> · @TurnoEspera.NombreServicio
+                        <small class="text-muted ms-2">@TurnoEspera.FechaEmision.ToLocalTime().ToString("HH:mm")</small>
+                    </span>
+                    @* Solo se puede llamar a alguien si la estación está libre *@
+                    @if (Datos.TurnoActual is null)
+                    {
+                        <button class="btn btn-sm btn-outline-primary" disabled="@Procesando"
+                                @onclick="() => Ejecutar(() => Api.Llamar(TurnoEspera.IdTurno, IdEstacion))">Llamar</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter] public int IdEstacion { get; set; }
+
+    private EstacionModelo? Datos;
+    private List<TurnoModelo> EnEspera = [];
+    private string? Error;
+    // Evita mandar dos veces la misma operación por un doble clic
+    private bool Procesando;
+
+    protected override Task OnParametersSetAsync() => CargarAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        TiempoReal.AlCambiar += AlCambiarTurnos;
+        await TiempoReal.IniciarAsync();
+    }
+
+    // Otra estación pudo llamar un turno de la lista, o el kiosco agregar uno nuevo
+    private Task AlCambiarTurnos() => InvokeAsync(async () =>
+    {
+        await CargarAsync();
+        StateHasChanged();
+    });
+
+    private async Task CargarAsync()
+    {
+        var RespuestaEstacion = await Api.ObtenerEstacion(IdEstacion);
+        if (!RespuestaEstacion.Exito)
+        {
+            Error = RespuestaEstacion.Mensaje;
+            return;
+        }
+        Datos = RespuestaEstacion.Value;
+
+        var RespuestaEspera = await Api.ObtenerTurnosEnEspera();
+        if (RespuestaEspera.Exito)
+            EnEspera = RespuestaEspera.Value!;
+        else
+            Error = RespuestaEspera.Mensaje;
+    }
+
+    /// <summary>
+    /// Ejecuta una operación sobre el turno y recarga. Si la API la rechaza (ej. otra estación
+    /// llamó primero ese turno) se muestra su mensaje.
+    /// </summary>
+    private async Task Ejecutar(Func<Task<RespuestaApi<object>>> Operacion)
+    {
+        Procesando = true;
+        Error = null;
+        try
+        {
+            var Respuesta = await Operacion();
+            if (!Respuesta.Exito)
+                Error = Respuesta.Mensaje;
+
+            // También tras un error, porque el estado real pudo cambiar (ej. el turno ya fue llamado)
+            await CargarAsync();
+        }
+        finally
+        {
+            Procesando = false;
+        }
+    }
+
+    public void Dispose() => TiempoReal.AlCambiar -= AlCambiarTurnos;
+}

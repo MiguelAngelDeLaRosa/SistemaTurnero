@@ -8,7 +8,8 @@ namespace Turnero.Servicios.Interfaces
     /// </summary>
     public interface IWriteEstacionService
     {
-        Task<Result> LlamarTurno(int IdTurno);
+        // La estación queda ocupada desde que llama, para que la pantalla muestre a dónde pasar
+        Task<Result> LlamarTurno(int IdTurno, int IdEstacion);
         Task<Result> AtenderTurno(int IdTurno, int IdEstacion);
         Task<Result> CompletarTurno(int IdTurno);
         Task<Result> CancelarTurno(int IdTurno);

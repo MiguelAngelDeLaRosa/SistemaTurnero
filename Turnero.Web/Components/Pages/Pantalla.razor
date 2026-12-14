@@ -1,0 +1,100 @@
+@page "/pantalla"
+@layout PantallaCompletaLayout
+@implements IDisposable
+@inject TurneroApiClient Api
+@inject TurnosTiempoReal TiempoReal
+
+<PageTitle>Pantalla de llamado - Turnero</PageTitle>
+
+<div class="pantalla">
+    <section class="estaciones">
+        <h1 class="titulo">Turnos en atención</h1>
+
+        @if (Error is not null)
+        {
+            <div class="alert alert-danger fs-4">@Error</div>
+        }
+
+        <div class="tarjetas">
+            @foreach (var Estacion in Estaciones)
+            {
+                var Turno = Estacion.TurnoActual;
+                <div class="tarjeta @ClaseTarjeta(Turno)">
+                    <span class="tarjeta-numero">@(Turno?.NumeroTurno ?? "—")</span>
+                    <span class="tarjeta-estacion">@Estacion.NombreEstacion</span>
+                    @if (Turno?.NumeroEstatus == EstadoTurno.Llamando)
+                    {
+                        <span class="tarjeta-estado">Pase por favor</span>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <aside class="espera">
+        <h2 class="titulo">En espera</h2>
+        @if (EnEspera.Count == 0)
+        {
+            <p class="vacio">No hay turnos en espera</p>
+        }
+        <ol class="lista-espera">
+            @foreach (var Turno in EnEspera)
+            {
+                <li>
+                    <span class="espera-numero">@Turno.NumeroTurno</span>
+                    <span class="espera-servicio">@Turno.NombreServicio</span>
+                </li>
+            }
+        </ol>
+    </aside>
+</div>
+
+@code {
+    private List<EstacionModelo> Estaciones = [];
+    private List<TurnoModelo> EnEspera = [];
+    private string? Error;
+
+    protected override Task OnInitializedAsync() => CargarAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Solo en el primer render interactivo: durante el prerender no hay circuito
+        // que pueda recibir los avisos
+        if (!firstRender)
+            return;
+
+        TiempoReal.AlCambiar += AlCambiarTurnos;
+        await TiempoReal.IniciarAsync();
+    }
+
+    private Task AlCambiarTurnos() => InvokeAsync(async () =>
+    {
+        await CargarAsync();
+        StateHasChanged();
+    });
+
+    private async Task CargarAsync()
+    {
+        var RespuestaEstaciones = await Api.ObtenerEstaciones();
+        var RespuestaEspera = await Api.ObtenerTurnosEnEspera();
+
+        // Si falla, se conserva lo último que se mostró para que la TV no quede en blanco
+        if (RespuestaEstaciones.Exito)
+            Estaciones = RespuestaEstaciones.Value!;
+        if (RespuestaEspera.Exito)
+            EnEspera = RespuestaEspera.Value!;
+
+        Error = !RespuestaEstaciones.Exito ? RespuestaEstaciones.Mensaje
+              : !RespuestaEspera.Exito ? RespuestaEspera.Mensaje
+              : null;
+    }
+
+    private static string ClaseTarjeta(TurnoModelo? Turno) => Turno?.NumeroEstatus switch
+    {
+        EstadoTurno.Llamando => "llamando",
+        EstadoTurno.EnServicio => "en-servicio",
+        _ => "libre"
+    };
+
+    public void Dispose() => TiempoReal.AlCambiar -= AlCambiarTurnos;
+}
