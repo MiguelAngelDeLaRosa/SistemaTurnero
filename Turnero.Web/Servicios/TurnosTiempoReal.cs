@@ -4,7 +4,7 @@ namespace Turnero.Web.Servicios
 {
     /// <summary>
     /// Conexión al Hub de la API para enterarse cuando cambia un turno. Es scoped: en Interactive
-    /// Server cada pestaña (circuito) tiene la suya y se cierra al salir de la página.
+    /// Server cada pestaña (circuito) tiene la suya y se cierra cuando termina el circuito.
     /// </summary>
     public sealed class TurnosTiempoReal : IAsyncDisposable
     {
@@ -29,7 +29,7 @@ namespace Turnero.Web.Servicios
             Conexion = new HubConnectionBuilder()
                 .WithUrl(new Uri(UrlBase, RutaHub))
                 // Si la API se reinicia, la pantalla se reconecta sola sin recargar la página
-                .WithAutomaticReconnect()
+                .WithAutomaticReconnect(new ReintentoSinLimite(EsperaEntreIntentos))
                 .Build();
 
             Conexion.On(EventoTurnosActualizados, NotificarAsync);
